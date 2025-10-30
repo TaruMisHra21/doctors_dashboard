@@ -1,0 +1,165 @@
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.wrapper {
+    display: flex;
+    width: 100%;
+    align-items: stretch;
+}
+
+#sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: #343a40;
+    transition: margin 0.3s ease-in-out;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 1000;
+}
+
+#sidebar.active {
+    margin-left: -250px;
+}
+
+#content {
+    width: 100%;
+    min-height: 100vh;
+    transition: margin 0.3s ease-in-out;
+    margin-left: 250px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+body.sidebar-collapsed #content {
+    margin-left: 0;
+}
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+}
+
+.sidebar-header {
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+#sidebar ul.components {
+    padding: 20px 0;
+}
+
+#sidebar ul li a {
+    padding: 12px 20px;
+    display: block;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+#sidebar ul li a:hover,
+#sidebar ul li.active a {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#sidebar ul li a i {
+    margin-right: 10px;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 1rem;
+}
+
+.navbar .btn-info {
+    background-color: rgba(255, 255, 255, 0.2);
+    border: none;
+}
+
+.navbar .btn-info:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+.navbar-text {
+    color: white !important;
+}
+
+/* Smooth transitions for sidebar toggle */
+#sidebar,
+#content {
+    will-change: margin;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+.table th {
+    border-top: none;
+}
+
+.footer {
+    margin-top: auto;
+    background-color: #f8f9fa;
+}
+
+.form-control, .form-select {
+    border-radius: 5px;
+    padding: 0.75rem;
+}
+
+.btn-info {
+    color: white;
+}
+
+@media (max-width: 768px) {
+    #sidebar {
+        margin-left: -250px;
+    }
+    #sidebar.active {
+        margin-left: 0;
+    }
+    #content {
+        width: 100%;
+    }
+}
+
+/* Admin dashboard specific additions */
+.summary-cards .card {
+    min-height: 80px;
+}
+
+.summary-cards .card .display-6 {
+    font-size: 2rem;
+}
+
+/* Make table header sticky for better scanning */
+.table-responsive thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
+}
+
+/* Small screens tweaks for cards */
+@media (max-width: 576px) {
+    .summary-cards .card {
+        text-align: center;
+    }
+    .summary-cards .card .display-6 {
+        font-size: 1.6rem;
+    }
+}

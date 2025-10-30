@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Patients{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><strong>Patients</strong></div>
+  <div class="card-body">
+    {% if patients %}
+      <ul class="list-group">
+        {% for p in patients %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ p.user.get_full_name }}</div>
+              <div class="muted small">{{ p.user.username }} — Age: {{ p.age }}</div>
+            </div>
+            <div>
+              <a href="{% url 'patient_detail' p.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No patients available.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

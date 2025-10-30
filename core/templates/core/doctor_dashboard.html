@@ -1,0 +1,114 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Welcome, Dr. {{ doctor.user.get_full_name }}</h2>
+        <div class="muted">ID: {{ doctor.doctor_id }} • {{ doctor.get_specialization_display }}</div>
+    </div>
+    <div>
+        <a href="{% url 'add_patient' %}" class="btn btn-primary">
+            <i class="fa-solid fa-user-plus me-2"></i>Add Patient
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <strong>My Patients</strong>
+    </div>
+    <div class="card-body">
+        {% if patients %}
+            <div class="mb-3">
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="fa-solid fa-search text-muted"></i></span>
+                    <input id="patientSearch" class="form-control" placeholder="Search patients by name or id">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Details</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in patients %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                                {% if p.gender == 'M' %}
+                                                    <i class="fa-solid fa-circle-user fa-2x text-muted"></i>
+                                                {% elif p.gender == 'F' %}
+                                                    <i class="fa-solid fa-circle-user fa-2x text-muted"></i>
+                                                {% else %}
+                                                    <i class="fa-solid fa-user fa-2x text-muted"></i>
+                                                {% endif %}
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">{{ p.user.get_full_name }}</div>
+                                            <div class="muted small">{{ p.user.username }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="muted small">Age: {{ p.age }} • {{ p.get_gender_display }}</div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-end gap-2 actions">
+                                        <a href="{% url 'patient_detail' p.pk %}" class="btn btn-sm btn-outline-primary" title="View">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'create_prescription' patient_pk=p.pk %}" class="btn btn-sm btn-outline-success" title="Prescribe">
+                                            <i class="fa-solid fa-prescription"></i>
+                                        </a>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <li><a class="dropdown-item" href="{% url 'edit_patient' p.pk %}"><i class="fa-solid fa-edit me-2"></i>Edit</a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item text-danger" href="#" onclick="return confirm('Archive patient?')"><i class="fa-solid fa-archive me-2"></i>Archive</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 muted">
+                <div class="mb-3"><i class="fa-regular fa-folder-open fa-3x"></i></div>
+                <div class="fw-semibold">No patients yet</div>
+                <div class="small muted mb-3">Click Add Patient to create your first patient record</div>
+                <a href="{% url 'add_patient' %}" class="btn btn-primary">Add Patient</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    (function(){
+        const input = document.getElementById('patientSearch');
+        if(!input) return;
+        input.addEventListener('input', function(){
+            const q = this.value.toLowerCase();
+            document.querySelectorAll('tbody tr').forEach(tr=>{
+                const name = tr.querySelector('.fw-semibold')?.textContent.toLowerCase() || '';
+                const id = tr.querySelector('.muted small')?.textContent.toLowerCase() || tr.querySelector('.muted')?.textContent.toLowerCase() || '';
+                if(name.includes(q) || id.includes(q)) tr.style.display=''; else tr.style.display='none';
+            });
+        });
+    })();
+</script>
+
+{% endblock %}

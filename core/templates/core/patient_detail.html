@@ -1,0 +1,95 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h2>Patient Details</h2>
+                </div>
+                <div class="card-body">
+                    <h3>{{ patient.user.get_full_name|default:patient.user.username }}</h3>
+                    <p><strong>Age:</strong> {{ patient.age }}</p>
+                    <p><strong>Place:</strong> {{ patient.place }}</p>
+                    <p><strong>Gender:</strong> {{ patient.get_gender_display }}</p>
+                    <p><strong>Patient Since:</strong> {{ patient.created_at|date:"F d, Y" }}</p>
+                    <p><strong>Last Updated:</strong> {{ patient.updated_at|date:"F d, Y" }}</p>
+                    <div class="mt-3">
+                        <a href="{% url 'edit_patient' pk=patient.pk %}" class="btn btn-secondary">Edit Details</a>
+                        <a href="{% url 'create_prescription' patient_pk=patient.pk %}" class="btn btn-primary">Create Prescription</a>
+                        {% if user.is_superuser or user.doctor == patient.doctor %}
+                            <a href="{% url 'delete_patient' pk=patient.pk %}" class="btn btn-danger">
+                                <i class="fas fa-trash-alt"></i> Delete Patient
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Prescriptions</h3>
+                </div>
+                <div class="card-body">
+                    {% if prescriptions %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Disease/Diagnosis</th>
+                                        <th>Medicines</th>
+                                        <th>Treatment</th>
+                                        <th>Prescribed By</th>
+                                        <th>Valid Until</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for prescription in prescriptions %}
+                                    <tr>
+                                        <td>{{ prescription.created_at|date:"Y-m-d" }}</td>
+                                        <td>{{ prescription.disease }}</td>
+                                        <td>{{ prescription.medicines|linebreaksbr }}</td>
+                                        <td>{{ prescription.treatment|linebreaksbr }}</td>
+                                        <td>Dr. {{ prescription.prescribed_by.user.get_full_name }}</td>
+                                        <td>{{ prescription.valid_until|date:"Y-m-d" }}</td>
+                                        <td>
+                                            {% if prescription.is_valid %}
+                                                <span class="badge bg-success">Valid</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Expired</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            {% if user.doctor == prescription.prescribed_by %}
+                                                <div class="btn-group">
+                                                    <a href="{% url 'edit_prescription' pk=prescription.pk %}" 
+                                                       class="btn btn-sm btn-outline-primary" 
+                                                       title="Edit Prescription">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <a href="{% url 'delete_prescription' pk=prescription.pk %}" 
+                                                       class="btn btn-sm btn-outline-danger" 
+                                                       title="Delete Prescription">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p>No prescriptions available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

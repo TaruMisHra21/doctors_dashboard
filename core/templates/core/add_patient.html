@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Add Patient{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><strong>Add Patient</strong></div>
+  <div class="card-body">
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" value="{{ posted.username|default:'' }}" required />
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">First name</label>
+          <input type="text" name="first_name" class="form-control" value="{{ posted.first_name|default:'' }}" />
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Last name</label>
+          <input type="text" name="last_name" class="form-control" value="{{ posted.last_name|default:'' }}" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Age</label>
+          <input type="number" name="age" class="form-control" value="{{ posted.age|default:'' }}" />
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Place</label>
+          <input type="text" name="place" class="form-control" value="{{ posted.place|default:'' }}" />
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Gender</label>
+          <select name="gender" class="form-control">
+            <option value="">--</option>
+            <option value="M" {% if posted.gender == 'M' %}selected{% endif %}>Male</option>
+            <option value="F" {% if posted.gender == 'F' %}selected{% endif %}>Female</option>
+            <option value="O" {% if posted.gender == 'O' %}selected{% endif %}>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary">Create patient</button>
+      <a href="{% url 'patient_list' %}" class="btn btn-secondary">Back to list</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

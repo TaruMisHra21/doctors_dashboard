@@ -1,0 +1,37 @@
+{% extends "core/admin_dashboard.html" %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Doctor Created</h5>
+        </div>
+        <div class="card-body">
+          <p class="lead">Doctor account has been created successfully. Share the credentials below with the doctor (showed one-time):</p>
+          <dl class="row">
+            <dt class="col-sm-3">Doctor</dt>
+            <dd class="col-sm-9">Dr. {{ doctor.user.get_full_name }}</dd>
+
+            <dt class="col-sm-3">Doctor ID</dt>
+            <dd class="col-sm-9">{{ doctor.doctor_id }}</dd>
+
+            <dt class="col-sm-3">Username</dt>
+            <dd class="col-sm-9">{{ username }}</dd>
+
+            <dt class="col-sm-3">Password (one-time)</dt>
+            <dd class="col-sm-9"><code>{{ password }}</code></dd>
+          </dl>
+
+          <div class="text-end">
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">Back to Dashboard</a>
+          </div>
+
+          <p class="mt-3 text-muted small">Note: For security, the password will not be stored in plain text and this value is shown only now. Make sure the doctor changes their password after first login.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

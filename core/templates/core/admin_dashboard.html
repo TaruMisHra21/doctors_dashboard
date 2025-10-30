@@ -1,0 +1,228 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<!-- Main Content -->
+<div class="container-fluid mt-4">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Page header (title + actions) -->
+    <div class="row align-items-center mb-3">
+        <div class="col-md-8 col-sm-12">
+            <h3 class="mb-0">Doctors</h3>
+            <p class="text-muted small mb-0">Manage doctor accounts, view details and perform actions.</p>
+        </div>
+        <div class="col-md-4 col-sm-12 text-md-end mt-3 mt-md-0">
+            <a href="{% url 'add_doctor' %}" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i> Add Doctor
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="row summary-cards mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3 display-6 text-primary"><i class="bi bi-people"></i></div>
+                    <div>
+                        <div class="text-muted small">Total Doctors</div>
+                        <div class="fs-4 fw-bold">{{ total_doctors }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3 display-6 text-success"><i class="bi bi-briefcase-medical"></i></div>
+                    <div>
+                        <div class="text-muted small">Specializations</div>
+                        <div class="fs-4 fw-bold">{{ specialization_count }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3 display-6 text-warning"><i class="bi bi-clock-history"></i></div>
+                    <div>
+                        <div class="text-muted small">Added (30 days)</div>
+                        <div class="fs-4 fw-bold">{{ recent_count }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body d-flex align-items-center">
+                    <div class="me-3 display-6 text-danger"><i class="bi bi-telephone"></i></div>
+                    <div>
+                        <div class="text-muted small">Contact Numbers</div>
+                        <div class="fs-4 fw-bold">{{ contact_numbers_count }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Charts -->
+    <div class="row mb-4">
+        <!-- Specialization Distribution -->
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Specialization Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Specialization</th>
+                                    <th class="text-end">Count</th>
+                                    <th class="text-end">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for spec in specialization_summary %}
+                                <tr>
+                                    <td>{{ spec.specialization }}</td>
+                                    <td class="text-end">{{ spec.count }}</td>
+                                    <td class="text-end">
+                                        {{ spec.count|divisibleby:total_doctors|floatformat:1 }}%
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Doctors -->
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Top Doctors by Patient Count</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Specialization</th>
+                                    <th class="text-end">Patients</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doctor in top_doctors %}
+                                <tr>
+                                    <td>Dr. {{ doctor.user.get_full_name }}</td>
+                                    <td>{{ doctor.get_specialization_display }}</td>
+                                    <td class="text-end">{{ doctor.patient_count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctors table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body pt-3">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Doctor ID</th>
+                                    <th>Name</th>
+                                    <th>Specialization</th>
+                                    <th>Contact Information</th>
+                                    <th>Registration Date</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doctor in doctors %}
+                                <tr>
+                                    <td class="fw-semibold">{{ doctor.doctor_id }}</td>
+                                    <td>
+                                        <div>Dr. {{ doctor.user.get_full_name }}</div>
+                                        <div class="text-muted small">{{ doctor.user.email }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ doctor.get_specialization_display }}</span>
+                                    </td>
+                                    <td>
+                                        <div><i class="bi bi-telephone"></i> {{ doctor.contact_number }}</div>
+                                        <div class="text-muted small"><i class="bi bi-geo-alt"></i> {{ doctor.address|truncatechars:30 }}</div>
+                                    </td>
+                                    <td>
+                                        <div>{{ doctor.created_at|date:"M d, Y" }}</div>
+                                        <div class="text-muted small">{{ doctor.created_at|timesince }} ago</div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <span class="badge bg-success">Active</span>
+                                        </div>
+                                        <div class="text-muted small mt-1">
+                                            {{ doctor.patients.count }} patients
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group">
+                                            <a href="{% url 'doctor_detail' doctor.doctor_id %}" class="btn btn-sm btn-outline-info" title="View Details">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{% url 'edit_doctor' doctor.doctor_id %}" class="btn btn-sm btn-outline-secondary" title="Edit Doctor">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{% url 'delete_doctor' doctor.doctor_id %}" class="btn btn-sm btn-outline-danger" title="Delete Doctor">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <div class="text-muted">
+                                            <i class="bi bi-inbox-fill display-6"></i>
+                                            <p class="mt-2">No doctors found.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-4 py-3 bg-light">
+        <div class="container text-center">
+            <span class="text-muted">© 2025 Doctor's Portal. All rights reserved.</span>
+        </div>
+    </footer>
+</div>
+{% endblock %}
